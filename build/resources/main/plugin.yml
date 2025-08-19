@@ -2,3 +2,16 @@ name: NoFallDamagePlugin
 version: '1.0.0'
 main: me.vahoo.nofalldamageplugin.NoFallDamagePlugin
 api-version: '1.21'
+
+commands:
+  nofalldamage:
+    description: "NoFallDamage management"
+    usage: "/nofalldamage reload"
+
+permissions:
+  nofalldamage.bypass:
+    description: "Player takes fall damage"
+    default: false
+  nofalldamage.reload:
+    description: "Right to reload config"
+    default: op

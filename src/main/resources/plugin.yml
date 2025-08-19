@@ -1,5 +1,5 @@
 name: NoFallDamagePlugin
-version: '${version}'
+version: '1.0.0'
 main: me.vahoo.nofalldamageplugin.NoFallDamagePlugin
 api-version: '1.21'
 

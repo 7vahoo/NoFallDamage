@@ -2,7 +2,7 @@ plugins {
     id 'java'
 }
 
-group = 'me.vahoo.nofalldamage'
+group = 'me.vahoo.nofalldamageplugin'
 version = '1.0.0'
 
 repositories {
@@ -24,6 +24,7 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
+    options.compilerArgs << "-Xlint:deprecation"
 }
 
 processResources {
