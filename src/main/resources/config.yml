@@ -3,3 +3,15 @@ enabled: true
 disabled-worlds:
   - world_nether
   - world_the_end
+
+disabled-damage-types:
+  - FALL
+  - FIRE
+  - LAVA
+  - DROWNING
+
+messages:
+  no-permission: "&cYou don't have permission!"
+  reload-usage: "&eUsage: /nofalldamage reload"
+  reload-success: "&aConfig successfully reloaded!"
+  damage-cancelled: "&a{type} damage cancelled!"

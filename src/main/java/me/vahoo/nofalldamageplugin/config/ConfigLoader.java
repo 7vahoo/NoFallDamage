@@ -1,11 +1,12 @@
+
 package me.vahoo.nofalldamageplugin.config;
 
+import me.vahoo.nofalldamageplugin.service.DamageType;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class ConfigLoader {
 
@@ -13,7 +14,7 @@ public class ConfigLoader {
 
     public ConfigLoader(JavaPlugin plugin) {
         this.plugin = plugin;
-        ensureDefaults();
+        plugin.saveDefaultConfig();
     }
 
     public Settings loadSettings() {
@@ -23,25 +24,23 @@ public class ConfigLoader {
         boolean enabledGlobally = config.getBoolean("enabled", true);
         Set<String> disabledWorlds = new HashSet<>(config.getStringList("disabled-worlds"));
 
-        return new Settings(enabledGlobally, disabledWorlds);
-    }
-
-    private void ensureDefaults() {
-        FileConfiguration config = plugin.getConfig();
-        boolean changed = false;
-
-        if (!config.isSet("enabled")) {
-            config.set("enabled", true);
-            changed = true;
+        Set<DamageType> disabledDamageTypes = EnumSet.noneOf(DamageType.class);
+        for (String type : config.getStringList("disabled-damage-types")) {
+            try {
+                disabledDamageTypes.add(DamageType.valueOf(type.toUpperCase(Locale.ROOT)));
+            } catch (IllegalArgumentException ex) {
+                plugin.getLogger().warning("Unknown damage type in config: " + type);
+            }
         }
 
-        if (!config.isSet("disabled-worlds")) {
-            config.set("disabled-worlds", Collections.emptyList());
-            changed = true;
+        Map<String, String> messages = new HashMap<>();
+        ConfigurationSection section = config.getConfigurationSection("messages");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                messages.put(key, config.getString("messages." + key, ""));
+            }
         }
 
-        if (changed) {
-            plugin.saveConfig();
-        }
+        return new Settings(enabledGlobally, disabledWorlds, disabledDamageTypes, messages);
     }
 }

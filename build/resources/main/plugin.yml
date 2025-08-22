@@ -4,9 +4,12 @@ main: me.vahoo.nofalldamageplugin.NoFallDamagePlugin
 api-version: '1.21'
 
 commands:
-  nofalldamage:
-    description: "NoFallDamage management"
-    usage: "/nofalldamage reload"
+  nofalldamage_reload:
+    description: "Reload NoFallDamage config"
+    usage: "/nofalldamage_reload"
+  nofalldamage_stats:
+    description: "Show cancelled fall damage count"
+    usage: "/nofalldamage_stats"
 
 permissions:
   nofalldamage.bypass:

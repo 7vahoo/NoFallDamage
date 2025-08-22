@@ -1,8 +1,9 @@
 package me.vahoo.nofalldamageplugin.listeners;
 
+import me.vahoo.nofalldamageplugin.NoFallDamagePlugin;
+import me.vahoo.nofalldamageplugin.service.DamageType;
 import me.vahoo.nofalldamageplugin.service.FallDamageService;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import me.vahoo.nofalldamageplugin.utils.MessageUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -11,25 +12,33 @@ import org.bukkit.event.entity.EntityDamageEvent;
 
 public class FallDamageListener implements Listener {
 
+    private final NoFallDamagePlugin plugin;
     private final FallDamageService service;
 
-    public FallDamageListener(FallDamageService service) {
+    public FallDamageListener(NoFallDamagePlugin plugin, FallDamageService service) {
+        this.plugin = plugin;
         this.service = service;
     }
 
     @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
-    public void onFallDamage(EntityDamageEvent e) {
-        if (e.getCause() != EntityDamageEvent.DamageCause.FALL) return;
+    public void onEntityDamage(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof Player player)) return;
 
-        boolean cancel = service.shouldCancelFallDamage(
-                player.getWorld().getName(),
-                player.hasPermission("nofalldamage.bypass")
-        );
+        DamageType type = switch (e.getCause()) {
+            case FALL -> DamageType.FALL;
+            case FIRE -> DamageType.FIRE;
+            case LAVA -> DamageType.LAVA;
+            case DROWNING -> DamageType.DROWNING;
+            default -> null;
+        };
 
-        if (cancel) {
+        if (type == null) return;
+
+        if (service.shouldCancelDamage(player, type)) {
             e.setCancelled(true);
-            player.sendActionBar(Component.text("Fall damage cancelled!").color(NamedTextColor.GREEN));
+            String template = plugin.getSettings().getMessages().getOrDefault("damage-cancelled", "{type} damage cancelled!");
+            MessageUtils.sendDamageCancelled(player, template, type.name());
+            service.logDamageCancelled(player);
         }
     }
 }

@@ -1,11 +1,11 @@
 package me.vahoo.nofalldamageplugin.commands;
 
 import me.vahoo.nofalldamageplugin.NoFallDamagePlugin;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import me.vahoo.nofalldamageplugin.utils.MessageUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 public class ReloadCommand implements CommandExecutor {
 
@@ -18,22 +18,29 @@ public class ReloadCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("nofalldamage.reload")) {
-            sender.sendMessage(Component.text("You don't have permission!").color(NamedTextColor.RED));
-            return true;
-        }
-
-        // проверка аргументов
-        if (args.length > 0 && !args[0].equalsIgnoreCase("reload")) {
-            sender.sendMessage(Component.text("Usage: /nofalldamage reload").color(NamedTextColor.RED));
+            sendMessage(sender, plugin.getSettings().getMessages().getOrDefault(
+                    "no-permission",
+                    "You don't have permission!"
+            ));
             return true;
         }
 
         plugin.reloadSettings();
-        sender.sendMessage(Component.text("Config successfully reloaded!").color(NamedTextColor.GREEN));
+        sendMessage(sender, plugin.getSettings().getMessages().getOrDefault(
+                "reload-success",
+                "Config successfully reloaded!"
+        ));
 
-        String name = (sender instanceof org.bukkit.entity.Player p) ? p.getName() : "Console";
-        plugin.getLogger().info("[ReloadCommand] " + name + " reloaded the plugin config.");
-
+        plugin.getLogger().info("[Reload] " +
+                (sender instanceof Player p ? p.getName() : "Console") + " reloaded the config.");
         return true;
+    }
+
+    private void sendMessage(CommandSender sender, String msg) {
+        if (sender instanceof Player p) {
+            MessageUtils.sendActionBar(p, msg);
+        } else {
+            plugin.getLogger().info(msg);
+        }
     }
 }
